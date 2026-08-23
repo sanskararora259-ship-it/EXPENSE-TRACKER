@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            💰 Expense Tracker
+        </div>
+
+        <nav>
+
+            <button class="nav-item active" onclick="showSection('dashboard')">
+                🏠 Dashboard
+            </button>
+
+            <button class="nav-item" onclick="showSection('expenses')">
+                💸 Expenses
+            </button>
+
+            <button class="nav-item" onclick="showSection('analytics')">
+                📊 Analytics
+            </button>
+
+            <button class="nav-item" onclick="showSection('budget')">
+                💰 Budget
+            </button>
+
+            <button class="nav-item" onclick="showSection('ai')">
+                🤖 AI Insights
+            </button>
+
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">
+            🚪 Logout
+        </button>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p id="welcome-text">
+                    Welcome back!
+                </p>
+            </div>
+
+            <div class="user-info">
+                <span id="user-email">
+                    User
+                </span>
+            </div>
+
+        </header>
+
+
+        <!-- =========================
+             DASHBOARD
+        ========================== -->
+
+        <section id="dashboard" class="page-section active-section">
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span class="stat-title">
+                        Total Expenses
+                    </span>
+
+                    <h2 id="total-expenses">
+                        ₹0
+                    </h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <span class="stat-title">
+                        Transactions
+                    </span>
+
+                    <h2 id="total-transactions">
+                        0
+                    </h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <span class="stat-title">
+                        Highest Expense
+                    </span>
+
+                    <h2 id="highest-expense">
+                        ₹0
+                    </h2>
+                </div>
+
+
+                <div class="stat-card">
+                    <span class="stat-title">
+                        Lowest Expense
+                    </span>
+
+                    <h2 id="lowest-expense">
+                        ₹0
+                    </h2>
+                </div>
+
+            </div>
+
+
+            <!-- Dashboard Charts -->
+
+            <div class="dashboard-grid">
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h3>Category Spending</h3>
+                    </div>
+
+                    <div id="category-chart">
+                        Chart will appear here
+                    </div>
+
+                </div>
+
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h3>Monthly Overview</h3>
+                    </div>
+
+                    <div id="monthly-overview">
+                        Monthly data will appear here
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Quick AI Insight -->
+
+            <div class="card ai-preview">
+
+                <div class="card-header">
+                    <h3>🤖 Smart Insight</h3>
+                </div>
+
+                <p id="dashboard-ai">
+                    Loading your financial insights...
+                </p>
+
+                <button onclick="showSection('ai')" class="primary-btn">
+                    View AI Insights
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             EXPENSES
+        ========================== -->
+
+        <section id="expenses" class="page-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Expenses</h2>
+                    <p>Manage your expenses</p>
+                </div>
+
+                <div class="expense-actions">
+
+    <button
+        class="primary-btn"
+        onclick="openAddExpenseModal()"
+    >
+        + Add Expense
+    </button>
+
+    <button
+        class="secondary-btn"
+        onclick="document.getElementById('import-expenses-file').click()"
+    >
+        📥 Import CSV
+    </button>
+
+    <button
+        class="secondary-btn"
+        onclick="exportExpensesCSV()"
+    >
+        📤 Export CSV
+    </button>
+
+    <button
+        class="secondary-btn"
+        onclick="exportExpensesPDF()"
+    >
+        📄 Export PDF
+    </button>
+
+</div>
+
+<input
+    type="file"
+    id="import-expenses-file"
+    accept=".csv"
+    style="display:none"
+    onchange="importExpensesCSV(this)"
+>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="search-input"
+                        placeholder="Search expenses..."
+                    >
+
+                    <select id="category-filter">
+
+                        <option value="">
+                            All Categories
+                        </option>
+
+                        <option value="Food">
+                            Food
+                        </option>
+
+                        <option value="Travel">
+                            Travel
+                        </option>
+
+                        <option value="Entertainment">
+                            Entertainment
+                        </option>
+
+                        <option value="Subscription">
+                            Subscription
+                        </option>
+
+                    </select>
+
+                    <button
+                        class="secondary-btn"
+                        onclick="loadExpenses()"
+                    >
+                        Search
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="expenses-table">
+
+                            <tr>
+                                <td colspan="6">
+                                    Loading expenses...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             ANALYTICS
+        ========================== -->
+
+        <section id="analytics" class="page-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Analytics</h2>
+                    <p>Understand your spending patterns</p>
+                </div>
+
+            </div>
+
+
+            <div class="analytics-controls">
+
+                <input
+                    type="number"
+                    id="analytics-year"
+                    value="2026"
+                >
+
+                <select id="analytics-month">
+
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8" selected>August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+
+                </select>
+
+                <button
+                    class="primary-btn"
+                    onclick="loadAnalytics()"
+                >
+                    Load Analytics
+                </button>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Monthly Spending
+                    </span>
+
+                    <h2 id="monthly-total">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Transactions
+                    </span>
+
+                    <h2 id="monthly-transactions">
+                        0
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Average Expense
+                    </span>
+
+                    <h2 id="monthly-average">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Highest Expense
+                    </span>
+
+                    <h2 id="monthly-highest">
+                        ₹0
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-grid">
+
+                <div class="card">
+
+                    <h3>Category Breakdown</h3>
+
+                    <div id="analytics-category">
+                        Loading...
+                    </div>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Top Expenses</h3>
+
+                    <div id="top-expenses">
+                        Loading...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             BUDGET
+        ========================== -->
+
+        <section id="budget" class="page-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Budget</h2>
+                    <p>Manage your monthly budget</p>
+                </div>
+
+            </div>
+
+
+            <div class="budget-card">
+
+                <div>
+
+                    <span>
+                        Monthly Budget
+                    </span>
+
+                    <h2 id="budget-amount">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Total Spent
+                    </span>
+
+                    <h2 id="budget-spent">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Remaining
+                    </span>
+
+                    <h2 id="budget-remaining">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Used
+                    </span>
+
+                    <h2 id="budget-percentage">
+                        0%
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="card budget-form">
+
+                <h3>Set Monthly Budget</h3>
+
+                <input
+                    type="number"
+                    id="budget-input"
+                    placeholder="Enter monthly budget"
+                >
+
+                <button
+                    class="primary-btn"
+                    onclick="setBudget()"
+                >
+                    Save Budget
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             AI INSIGHTS
+        ========================== -->
+
+        <section id="ai" class="page-section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>🤖 AI Financial Insights</h2>
+
+                    <p>
+                        Smart analysis of your spending
+                    </p>
+                </div>
+
+                <button
+                    class="primary-btn"
+                    onclick="loadAIInsights()"
+                >
+                    Analyze
+                </button>
+
+            </div>
+
+
+            <div class="ai-summary card">
+
+                <h3>Financial Summary</h3>
+
+                <p id="ai-summary">
+                    Click Analyze to generate your insights.
+                </p>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Total Spent
+                    </span>
+
+                    <h2 id="ai-total">
+                        ₹0
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Highest Category
+                    </span>
+
+                    <h2 id="ai-category">
+                        -
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Category Share
+                    </span>
+
+                    <h2 id="ai-percentage">
+                        0%
+                    </h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-title">
+                        Monthly Change
+                    </span>
+
+                    <h2 id="ai-change">
+                        0%
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-grid">
+
+                <div class="card">
+
+                    <h3>💡 Insights</h3>
+
+                    <ul id="ai-insights-list">
+
+                        <li>
+                            No insights yet.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>🎯 Recommendations</h3>
+
+                    <ul id="ai-recommendations-list">
+
+                        <li>
+                            No recommendations yet.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         ADD EXPENSE MODAL
+    ========================== -->
+
+    <div id="expense-modal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2>Add Expense</h2>
+
+                <button
+                    class="close-btn"
+                    onclick="closeExpenseModal()"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <form id="expense-form">
+
+                <label>
+                    Title
+                </label>
+
+                <input
+                    type="text"
+                    id="expense-title"
+                    required
+                >
+
+
+                <label>
+                    Amount
+                </label>
+
+                <input
+                    type="number"
+                    id="expense-amount"
+                    step="0.01"
+                    required
+                >
+
+
+                <label>
+                    Category
+                </label>
+
+                <select
+                    id="expense-category"
+                    required
+                >
+
+                    <option value="">
+                        Select Category
+                    </option>
+
+                    <option value="Food">
+                        Food
+                    </option>
+
+                    <option value="Travel">
+                        Travel
+                    </option>
+
+                    <option value="Entertainment">
+                        Entertainment
+                    </option>
+
+                    <option value="Subscription">
+                        Subscription
+                    </option>
+
+                    <option value="Shopping">
+                        Shopping
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+                    Add Expense
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script src="app.js"></script>
+
+</body>
+</html>

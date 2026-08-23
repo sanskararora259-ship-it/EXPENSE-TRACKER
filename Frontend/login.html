@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Login - Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-logo">
+                💰
+            </div>
+
+            <h1>Expense Tracker</h1>
+
+            <p class="auth-subtitle">
+                Manage your money smarter
+            </p>
+
+
+            <!-- LOGIN -->
+
+            <div id="login-form-container">
+
+                <h2>Welcome Back</h2>
+
+                <p class="form-description">
+                    Login to continue to your dashboard
+                </p>
+
+
+                <form id="login-form">
+
+                    <label for="login-email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+
+                    <label for="login-password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+
+                    <button
+                        type="submit"
+                        class="primary-btn auth-btn"
+                    >
+                        Login
+                    </button>
+
+                </form>
+
+
+                <p
+                    id="login-message"
+                    class="auth-message"
+                ></p>
+
+
+                <p class="switch-auth">
+
+                    Don't have an account?
+
+                    <button
+                        type="button"
+                        onclick="showRegister()"
+                    >
+                        Create one
+                    </button>
+
+                </p>
+
+            </div>
+
+
+            <!-- REGISTER -->
+
+            <div
+                id="register-form-container"
+                style="display:none;"
+            >
+
+                <h2>Create Account</h2>
+
+                <p class="form-description">
+                    Start tracking your expenses today
+                </p>
+
+
+                <form id="register-form">
+
+                    <label for="register-name">
+    Name
+</label>
+
+<input
+    type="text"
+    id="register-name"
+    placeholder="Enter your name"
+    required
+>
+
+
+<label for="register-email">
+    Email
+</label>
+
+<input
+    type="email"
+    id="register-email"
+    placeholder="Enter your email"
+    required
+>
+<label for="register-password">
+    Password
+</label>
+
+<input
+    type="password"
+    id="register-password"
+    placeholder="Create a password"
+    required
+>
+
+
+                    <button
+                        type="submit"
+                        class="primary-btn auth-btn"
+                    >
+                        Create Account
+                    </button>
+
+                </form>
+
+
+                <p
+                    id="register-message"
+                    class="auth-message"
+                ></p>
+
+
+                <p class="switch-auth">
+
+                    Already have an account?
+
+                    <button
+                        type="button"
+                        onclick="showLogin()"
+                    >
+                        Login
+                    </button>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const API_BASE =
+            "http://127.0.0.1:8000";
+
+
+        // =========================
+        // SWITCH FORMS
+        // =========================
+
+        function showRegister() {
+
+            document.getElementById(
+                "login-form-container"
+            ).style.display = "none";
+
+            document.getElementById(
+                "register-form-container"
+            ).style.display = "block";
+        }
+
+
+        function showLogin() {
+
+            document.getElementById(
+                "register-form-container"
+            ).style.display = "none";
+
+            document.getElementById(
+                "login-form-container"
+            ).style.display = "block";
+        }
+
+
+        // =========================
+        // LOGIN
+        // =========================
+
+        document
+            .getElementById("login-form")
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    const email =
+                        document.getElementById(
+                            "login-email"
+                        ).value.trim();
+
+
+                    const password =
+                        document.getElementById(
+                            "login-password"
+                        ).value;
+
+
+                    const message =
+                        document.getElementById(
+                            "login-message"
+                        );
+
+
+                    message.textContent =
+                        "Logging in...";
+
+
+                    try {
+
+                        /*
+                         * FastAPI OAuth2 login
+                         *
+                         * IMPORTANT:
+                         * OAuth2PasswordRequestForm
+                         * expects form data,
+                         * NOT JSON.
+                         */
+
+                        const formData =
+                            new URLSearchParams();
+
+
+                        formData.append(
+                            "username",
+                            email
+                        );
+
+                        formData.append(
+                            "password",
+                            password
+                        );
+
+
+                        const response =
+                            await fetch(
+                                `${API_BASE}/login`,
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/x-www-form-urlencoded"
+                                    },
+
+                                    body:
+                                        formData
+                                }
+                            );
+
+
+                        const data =
+                            await response.json();
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                data.detail ||
+                                "Invalid email or password."
+                            );
+
+                        }
+
+
+                        /*
+                         * Save JWT
+                         */
+
+                        localStorage.setItem(
+                            "access_token",
+                            data.access_token
+                        );
+
+
+                        localStorage.setItem(
+                            "user_email",
+                            email
+                        );
+
+
+                        message.textContent =
+                            "Login successful!";
+
+
+                        /*
+                         * Go to dashboard
+                         */
+
+                        window.location.href =
+                            "index.html";
+
+                    }
+
+                    catch (error) {
+
+                        console.error(
+                            "Login error:",
+                            error
+                        );
+
+
+                        message.textContent =
+                            error.message ||
+                            "Login failed.";
+
+                    }
+
+                }
+            );
+
+
+        // =========================
+        // REGISTER
+        // =========================
+
+        document
+            .getElementById("register-form")
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    const name =
+    document.getElementById(
+        "register-name"
+    ).value.trim();
+
+
+const email =
+    document.getElementById(
+        "register-email"
+    ).value.trim();
+
+
+const password =
+    document.getElementById(
+        "register-password"
+    ).value;
+
+
+                    const message =
+                        document.getElementById(
+                            "register-message"
+                        );
+
+
+                    message.textContent =
+                        "Creating account...";
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                `${API_BASE}/register`,
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json"
+                                    },
+
+                                    body:
+                                        JSON.stringify({
+                                            name,
+                                            email,
+                                            password
+                                        })
+                                }
+                            );
+
+
+                        const data =
+                            await response.json();
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                data.detail ||
+                                "Registration failed."
+                            );
+
+                        }
+
+
+                        message.textContent =
+                            "Account created successfully! Please login.";
+
+
+                        document.getElementById(
+                            "login-email"
+                        ).value = email;
+
+
+                        showLogin();
+
+                    }
+
+                    catch (error) {
+
+                        console.error(
+                            "Registration error:",
+                            error
+                        );
+
+
+                        message.textContent =
+                            error.message ||
+                            "Registration failed.";
+
+                    }
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>
