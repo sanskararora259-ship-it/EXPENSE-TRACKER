@@ -1,5 +1,4 @@
-const API_BASE = "http://127.0.0.1:8000";
-
+const API_BASE = "https://expense-tracker-2l8m.onrender.com";
 
 // =========================
 // AUTHENTICATION
