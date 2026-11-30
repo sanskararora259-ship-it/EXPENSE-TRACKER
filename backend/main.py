@@ -15,8 +15,10 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+    "https://expense-tracker-frontend-hpg0.onrender.com"
+],
+allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
