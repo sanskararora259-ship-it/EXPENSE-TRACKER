@@ -1,5 +1,4 @@
-const API_BASE = "https://https://expense-tracker-218m.onrender.com";
-
+const API_BASE = "https://expense-tracker-2l8m.onrender.com";
 // =========================
 // AUTHENTICATION
 // =========================
