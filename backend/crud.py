@@ -1,10 +1,8 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
-from sqlalchemy import func 
+from sqlalchemy import func , extract
 from datetime import datetime
-from sqlalchemy import extract
 from models import Expense, Budget
-from datetime import datetime
 import calendar
 
 import models
@@ -255,8 +253,8 @@ def get_dashboard(db: Session, owner_id: int):
             func.sum(models.Expense.amount)
         ).filter(
             models.Expense.owner_id == owner_id,
-            func.month(models.Expense.created_at) == current_month,
-            func.year(models.Expense.created_at) == current_year
+            extract("month",models.Expense.created_at) == current_month,
+            extract("year",models.Expense.created_at) == current_year
         ).scalar()
 
         if monthly_spent is None:
@@ -380,8 +378,8 @@ def get_monthly_report(
         db.query(models.Expense)
         .filter(
             models.Expense.owner_id == owner_id,
-            func.month(models.Expense.created_at) == month,
-            func.year(models.Expense.created_at) == year
+            extract("month",models.Expense.created_at) == month,
+            extract("year",models.Expense.created_at) == year
         )
         .all()
     )
@@ -413,8 +411,8 @@ def get_monthly_report(
         )
         .filter(
             models.Expense.owner_id == owner_id,
-            func.month(models.Expense.created_at) == month,
-            func.year(models.Expense.created_at) == year
+            extract("month",models.Expense.created_at) == month,
+            extract("year",models.Expense.created_at) == year
         )
         .group_by(models.Expense.category)
         .all()
@@ -677,8 +675,8 @@ def get_budget_summary(db, user_id: int):
         func.sum(models.Expense.amount)
     ).filter(
         models.Expense.owner_id == user_id,
-        func.month(models.Expense.created_at) == current_month,
-        func.year(models.Expense.created_at) == current_year
+        extract("month",models.Expense.created_at) == current_month,
+        extract("year",models.Expense.created_at) == current_year
     ).scalar()
 
     # No expenses this month
